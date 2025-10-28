@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belbin Teamrollen-Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .question-section {
+            display: none;
+        }
+
+        .question-section.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-header {
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .question-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .question-subtitle {
+            font-size: 14px;
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .points-indicator {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+        }
+
+        .points-text {
+            font-size: 14px;
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+
+        .points-remaining {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .points-total {
+            font-size: 12px;
+            color: #a0aec0;
+        }
+
+        .answer-item {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .answer-item:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .answer-label {
+            font-size: 15px;
+            color: #2d3748;
+            margin-bottom: 12px;
+            display: block;
+            line-height: 1.5;
+        }
+
+        .points-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .points-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .point-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e0;
+            background: white;
+            color: #4a5568;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .point-btn:hover:not(:disabled) {
+            border-color: #667eea;
+            color: #667eea;
+            transform: scale(1.1);
+        }
+
+        .point-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .point-display {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex: 1;
+        }
+
+        .btn-prev {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-prev:hover:not(:disabled) {
+            background: #cbd5e0;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-next:disabled, .btn-prev:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .results-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .results-subtitle {
+            font-size: 16px;
+            color: #718096;
+        }
+
+        .role-result {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 5px solid #e2e8f0;
+            transition: all 0.2s ease;
+        }
+
+        .role-result.top-role {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-left-color: #667eea;
+        }
+
+        .role-info {
+            flex: 1;
+        }
+
+        .role-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .role-description {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .role-score {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-left: 20px;
+        }
+
+        .top-roles {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .top-roles-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .restart-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .content {
+                padding: 25px;
+            }
+
+            .question-title {
+                font-size: 20px;
+            }
+
+            .points-remaining {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Belbin Teamrollen-Test</h1>
+            <p>Selbsteinschätzung nach Belbin</p>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="content">
+            <!-- Question 1: Neuerer -->
+            <div class="question-section active" data-question="0">
+                <div class="question-header">
+                    <div class="question-number">FRAGE 1 VON 9</div>
+                    <div class="question-title">Neuerer (NE – „Plant")</div>
+                    <div class="question-subtitle">
+                        <strong>Stärken:</strong> kreativ, phantasievoll, erfinderisch<br>
+                        <strong>Zulässige Schwächen:</strong> verliert sich in Details, kommuniziert manchmal unklar
+                    </div>
+                </div>
+
+                <div class="points-indicator">
+                    <div class="points-text">Verbleibende Punkte</div>
+                    <div class="points-remaining" id="remaining-0">20</div>
+                    <div class="points-total">von 20 Punkten</div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">a) Ich habe oft neue Ideen, die andere überraschen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(0, 0, -1)">−</button>
+                            <div class="point-display" id="points-0-0">0</div>
+                            <button class="point-btn" onclick="changePoints(0, 0, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">b) Ich löse gerne komplexe oder ungewöhnliche Probleme.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(0, 1, -1)">−</button>
+                            <div class="point-display" id="points-0-1">0</div>
+                            <button class="point-btn" onclick="changePoints(0, 1, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">c) Ich vernachlässige manchmal Routineaufgaben, weil mich neue Konzepte mehr faszinieren.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(0, 2, -1)">−</button>
+                            <div class="point-display" id="points-0-2">0</div>
+                            <button class="point-btn" onclick="changePoints(0, 2, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">d) Ich denke häufig „outside the box", auch wenn es nicht jeder sofort versteht.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(0, 3, -1)">−</button>
+                            <div class="point-display" id="points-0-3">0</div>
+                            <button class="point-btn" onclick="changePoints(0, 3, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 2: Beobachter -->
+            <div class="question-section" data-question="1">
+                <div class="question-header">
+                    <div class="question-number">FRAGE 2 VON 9</div>
+                    <div class="question-title">Beobachter (BO – „Monitor Evaluator")</div>
+                    <div class="question-subtitle">
+                        <strong>Stärken:</strong> analytisch, objektiv, rational<br>
+                        <strong>Zulässige Schwächen:</strong> kann kritisch oder distanziert wirken
+                    </div>
+                </div>
+
+                <div class="points-indicator">
+                    <div class="points-text">Verbleibende Punkte</div>
+                    <div class="points-remaining" id="remaining-1">20</div>
+                    <div class="points-total">von 20 Punkten</div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">a) Ich analysiere Argumente gründlich, bevor ich entscheide.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(1, 0, -1)">−</button>
+                            <div class="point-display" id="points-1-0">0</div>
+                            <button class="point-btn" onclick="changePoints(1, 0, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">b) Ich neige dazu, emotionale Urteile zu vermeiden.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(1, 1, -1)">−</button>
+                            <div class="point-display" id="points-1-1">0</div>
+                            <button class="point-btn" onclick="changePoints(1, 1, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">c) Ich erkenne Risiken und Schwachstellen in Vorschlägen schnell.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(1, 2, -1)">−</button>
+                            <div class="point-display" id="points-1-2">0</div>
+                            <button class="point-btn" onclick="changePoints(1, 2, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">d) Andere schätzen meine Fähigkeit, den Überblick zu behalten.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(1, 3, -1)">−</button>
+                            <div class="point-display" id="points-1-3">0</div>
+                            <button class="point-btn" onclick="changePoints(1, 3, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 3: Spezialist -->
+            <div class="question-section" data-question="2">
+                <div class="question-header">
+                    <div class="question-number">FRAGE 3 VON 9</div>
+                    <div class="question-title">Spezialist (SP – „Specialist")</div>
+                    <div class="question-subtitle">
+                        <strong>Stärken:</strong> engagiert, fachlich tief, wissbegierig<br>
+                        <strong>Zulässige Schwächen:</strong> verengt sich auf Spezialthemen
+                    </div>
+                </div>
+
+                <div class="points-indicator">
+                    <div class="points-text">Verbleibende Punkte</div>
+                    <div class="points-remaining" id="remaining-2">20</div>
+                    <div class="points-total">von 20 Punkten</div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">a) Ich bilde mich regelmäßig in meinem Fachgebiet weiter.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(2, 0, -1)">−</button>
+                            <div class="point-display" id="points-2-0">0</div>
+                            <button class="point-btn" onclick="changePoints(2, 0, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">b) Ich trage Wissen bei, das andere im Team nicht haben.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(2, 1, -1)">−</button>
+                            <div class="point-display" id="points-2-1">0</div>
+                            <button class="point-btn" onclick="changePoints(2, 1, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">c) Ich diskutiere gerne über Themen, die in meinem Spezialgebiet liegen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(2, 2, -1)">−</button>
+                            <div class="point-display" id="points-2-2">0</div>
+                            <button class="point-btn" onclick="changePoints(2, 2, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">d) Ich verliere mich manchmal in Details meines Fachgebiets.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(2, 3, -1)">−</button>
+                            <div class="point-display" id="points-2-3">0</div>
+                            <button class="point-btn" onclick="changePoints(2, 3, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 4: Macher -->
+            <div class="question-section" data-question="3">
+                <div class="question-header">
+                    <div class="question-number">FRAGE 4 VON 9</div>
+                    <div class="question-title">Macher (MA – „Shaper")</div>
+                    <div class="question-subtitle">
+                        <strong>Stärken:</strong> dynamisch, setzt sich durch, bewältigt Druck<br>
+                        <strong>Zulässige Schwächen:</strong> neigt zu Provokationen, wirkt manchmal konfrontativ
+                    </div>
+                </div>
+
+                <div class="points-indicator">
+                    <div class="points-text">Verbleibende Punkte</div>
+                    <div class="points-remaining" id="remaining-3">20</div>
+                    <div class="points-total">von 20 Punkten</div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">a) Ich übernehme gerne die Führung, wenn Entscheidungen anstehen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(3, 0, -1)">−</button>
+                            <div class="point-display" id="points-3-0">0</div>
+                            <button class="point-btn" onclick="changePoints(3, 0, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">b) Ich fordere andere heraus, um sie zu besseren Ergebnissen zu bringen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(3, 1, -1)">−</button>
+                            <div class="point-display" id="points-3-1">0</div>
+                            <button class="point-btn" onclick="changePoints(3, 1, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">c) Ich kann ungeduldig werden, wenn Dinge zu langsam vorangehen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(3, 2, -1)">−</button>
+                            <div class="point-display" id="points-3-2">0</div>
+                            <button class="point-btn" onclick="changePoints(3, 2, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">d) Ich habe Spass daran, Hindernisse zu überwinden.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(3, 3, -1)">−</button>
+                            <div class="point-display" id="points-3-3">0</div>
+                            <button class="point-btn" onclick="changePoints(3, 3, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 5: Umsetzer -->
+            <div class="question-section" data-question="4">
+                <div class="question-header">
+                    <div class="question-number">FRAGE 5 VON 9</div>
+                    <div class="question-title">Umsetzer (UM – „Implementer")</div>
+                    <div class="question-subtitle">
+                        <strong>Stärken:</strong> praktisch, organisiert, zuverlässig<br>
+                        <strong>Zulässige Schwächen:</strong> reagiert langsam auf neue Ideen
+                    </div>
+                </div>
+
+                <div class="points-indicator">
+                    <div class="points-text">Verbleibende Punkte</div>
+                    <div class="points-remaining" id="remaining-4">20</div>
+                    <div class="points-total">von 20 Punkten</div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">a) Ich mag klare Strukturen und Aufgabenpläne.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(4, 0, -1)">−</button>
+                            <div class="point-display" id="points-4-0">0</div>
+                            <button class="point-btn" onclick="changePoints(4, 0, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">b) Ich arbeite lieber Schritt für Schritt, als spontan zu handeln.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(4, 1, -1)">−</button>
+                            <div class="point-display" id="points-4-1">0</div>
+                            <button class="point-btn" onclick="changePoints(4, 1, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">c) Ich bleibe auch bei Routinearbeiten zuverlässig.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(4, 2, -1)">−</button>
+                            <div class="point-display" id="points-4-2">0</div>
+                            <button class="point-btn" onclick="changePoints(4, 2, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">d) Ich tue mich schwer, kurzfristige Änderungen umzusetzen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(4, 3, -1)">−</button>
+                            <div class="point-display" id="points-4-3">0</div>
+                            <button class="point-btn" onclick="changePoints(4, 3, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 6: Perfektionist -->
+            <div class="question-section" data-question="5">
+                <div class="question-header">
+                    <div class="question-number">FRAGE 6 VON 9</div>
+                    <div class="question-title">Perfektionist (PF – „Completer Finisher")</div>
+                    <div class="question-subtitle">
+                        <strong>Stärken:</strong> sorgfältig, gewissenhaft, detailorientiert<br>
+                        <strong>Zulässige Schwächen:</strong> ängstlich, überbesorgt, delegiert ungern
+                    </div>
+                </div>
+
+                <div class="points-indicator">
+                    <div class="points-text">Verbleibende Punkte</div>
+                    <div class="points-remaining" id="remaining-5">20</div>
+                    <div class="points-total">von 20 Punkten</div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">a) Ich achte sehr auf Genauigkeit und Fehlerfreiheit.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(5, 0, -1)">−</button>
+                            <div class="point-display" id="points-5-0">0</div>
+                            <button class="point-btn" onclick="changePoints(5, 0, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">b) Ich kann mich schlecht entspannen, wenn noch etwas unvollständig ist.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(5, 1, -1)">−</button>
+                            <div class="point-display" id="points-5-1">0</div>
+                            <button class="point-btn" onclick="changePoints(5, 1, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">c) Ich übernehme lieber selbst, um sicherzugehen, dass es richtig gemacht wird.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(5, 2, -1)">−</button>
+                            <div class="point-display" id="points-5-2">0</div>
+                            <button class="point-btn" onclick="changePoints(5, 2, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">d) Ich finde es wichtig, Projekte vollständig und ordentlich abzuschliessen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(5, 3, -1)">−</button>
+                            <div class="point-display" id="points-5-3">0</div>
+                            <button class="point-btn" onclick="changePoints(5, 3, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 7: Wegbereiter -->
+            <div class="question-section" data-question="6">
+                <div class="question-header">
+                    <div class="question-number">FRAGE 7 VON 9</div>
+                    <div class="question-title">Wegbereiter (WB – „Resource Investigator")</div>
+                    <div class="question-subtitle">
+                        <strong>Stärken:</strong> kommunikativ, enthusiastisch, knüpft leicht Kontakte<br>
+                        <strong>Zulässige Schwächen:</strong> verliert Interesse, sobald die anfängliche Begeisterung nachlässt
+                    </div>
+                </div>
+
+                <div class="points-indicator">
+                    <div class="points-text">Verbleibende Punkte</div>
+                    <div class="points-remaining" id="remaining-6">20</div>
+                    <div class="points-total">von 20 Punkten</div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">a) Ich baue schnell Beziehungen zu neuen Menschen auf.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(6, 0, -1)">−</button>
+                            <div class="point-display" id="points-6-0">0</div>
+                            <button class="point-btn" onclick="changePoints(6, 0, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">b) Ich bringe gerne externe Impulse oder Netzwerkkontakte ins Team ein.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(6, 1, -1)">−</button>
+                            <div class="point-display" id="points-6-1">0</div>
+                            <button class="point-btn" onclick="changePoints(6, 1, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">c) Ich verliere manchmal die Motivation, wenn ein Projekt an Routine gewinnt.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(6, 2, -1)">−</button>
+                            <div class="point-display" id="points-6-2">0</div>
+                            <button class="point-btn" onclick="changePoints(6, 2, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">d) Ich probiere gerne neue Wege aus, um Chancen zu entdecken.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(6, 3, -1)">−</button>
+                            <div class="point-display" id="points-6-3">0</div>
+                            <button class="point-btn" onclick="changePoints(6, 3, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 8: Koordinator -->
+            <div class="question-section" data-question="7">
+                <div class="question-header">
+                    <div class="question-number">FRAGE 8 VON 9</div>
+                    <div class="question-title">Koordinator (KO – „Coordinator")</div>
+                    <div class="question-subtitle">
+                        <strong>Stärken:</strong> zielorientiert, delegiert wirksam, erkennt Talente<br>
+                        <strong>Zulässige Schwächen:</strong> kann als manipulativ wirken, zieht sich aus der operativen Arbeit zurück
+                    </div>
+                </div>
+
+                <div class="points-indicator">
+                    <div class="points-text">Verbleibende Punkte</div>
+                    <div class="points-remaining" id="remaining-7">20</div>
+                    <div class="points-total">von 20 Punkten</div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">a) Ich bringe Menschen zusammen und sorge für klare Ziele.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(7, 0, -1)">−</button>
+                            <div class="point-display" id="points-7-0">0</div>
+                            <button class="point-btn" onclick="changePoints(7, 0, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">b) Ich vertraue anderen, Verantwortung zu übernehmen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(7, 1, -1)">−</button>
+                            <div class="point-display" id="points-7-1">0</div>
+                            <button class="point-btn" onclick="changePoints(7, 1, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">c) Ich neige dazu, Aufgaben zu delegieren, statt sie selbst auszuführen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(7, 2, -1)">−</button>
+                            <div class="point-display" id="points-7-2">0</div>
+                            <button class="point-btn" onclick="changePoints(7, 2, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">d) Ich erkenne die Stärken meiner Teammitglieder und nutze sie gezielt.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(7, 3, -1)">−</button>
+                            <div class="point-display" id="points-7-3">0</div>
+                            <button class="point-btn" onclick="changePoints(7, 3, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question 9: Teamarbeiter -->
+            <div class="question-section" data-question="8">
+                <div class="question-header">
+                    <div class="question-number">FRAGE 9 VON 9</div>
+                    <div class="question-title">Teamarbeiter (TA – „Team Worker")</div>
+                    <div class="question-subtitle">
+                        <strong>Stärken:</strong> empathisch, diplomatisch, hilfsbereit<br>
+                        <strong>Zulässige Schwächen:</strong> unentschlossen in Konflikten
+                    </div>
+                </div>
+
+                <div class="points-indicator">
+                    <div class="points-text">Verbleibende Punkte</div>
+                    <div class="points-remaining" id="remaining-8">20</div>
+                    <div class="points-total">von 20 Punkten</div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">a) Ich achte darauf, dass sich alle im Team wohlfühlen.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(8, 0, -1)">−</button>
+                            <div class="point-display" id="points-8-0">0</div>
+                            <button class="point-btn" onclick="changePoints(8, 0, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">b) Ich versuche, Spannungen zu lösen, bevor sie eskalieren.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(8, 1, -1)">−</button>
+                            <div class="point-display" id="points-8-1">0</div>
+                            <button class="point-btn" onclick="changePoints(8, 1, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">c) Ich vermeide Konfrontationen, auch wenn sie manchmal nötig wären.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(8, 2, -1)">−</button>
+                            <div class="point-display" id="points-8-2">0</div>
+                            <button class="point-btn" onclick="changePoints(8, 2, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="answer-item">
+                    <label class="answer-label">d) Ich bin oft die Person, die vermittelt oder zuhört.</label>
+                    <div class="points-control">
+                        <div class="points-buttons">
+                            <button class="point-btn" onclick="changePoints(8, 3, -1)">−</button>
+                            <div class="point-display" id="points-8-3">0</div>
+                            <button class="point-btn" onclick="changePoints(8, 3, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation">
+                <button class="nav-btn btn-prev" onclick="prevQuestion()" id="prevBtn">← Zurück</button>
+                <button class="nav-btn btn-next" onclick="nextQuestion()" id="nextBtn">Weiter →</button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results" id="results">
+                <div class="results-header">
+                    <div class="results-title">✨ Deine Teamrollen</div>
+                    <div class="results-subtitle">Ergebnisse der Belbin-Selbsteinschätzung</div>
+                </div>
+
+                <div class="top-roles">
+                    <div class="top-roles-title">🏆 Deine Top 3 Teamrollen</div>
+                    <div id="topRoles"></div>
+                </div>
+
+                <div id="allRoles"></div>
+
+                <button class="restart-btn" onclick="restart()">🔄 Test neu starten</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure for tracking points
+        const answers = Array(9).fill(null).map(() => [0, 0, 0, 0]);
+        let currentQuestion = 0;
+
+        const roleNames = [
+            { name: 'Neuerer', short: 'NE', subtitle: 'Plant' },
+            { name: 'Beobachter', short: 'BO', subtitle: 'Monitor Evaluator' },
+            { name: 'Spezialist', short: 'SP', subtitle: 'Specialist' },
+            { name: 'Macher', short: 'MA', subtitle: 'Shaper' },
+            { name: 'Umsetzer', short: 'UM', subtitle: 'Implementer' },
+            { name: 'Perfektionist', short: 'PF', subtitle: 'Completer Finisher' },
+            { name: 'Wegbereiter', short: 'WB', subtitle: 'Resource Investigator' },
+            { name: 'Koordinator', short: 'KO', subtitle: 'Coordinator' },
+            { name: 'Teamarbeiter', short: 'TA', subtitle: 'Team Worker' }
+        ];
+
+        function changePoints(question, answer, delta) {
+            const currentPoints = answers[question][answer];
+            const newPoints = currentPoints + delta;
+
+            // Check if points are within valid range (0-5)
+            if (newPoints < 0 || newPoints > 5) return;
+
+            // Calculate total points for this question
+            const totalPoints = answers[question].reduce((sum, val) => sum + val, 0) - currentPoints + newPoints;
+
+            // Check if total would exceed 20
+            if (totalPoints > 20) return;
+
+            // Update points
+            answers[question][answer] = newPoints;
+
+            // Update display
+            document.getElementById(`points-${question}-${answer}`).textContent = newPoints;
+            updateRemainingPoints(question);
+            updateButtons();
+        }
+
+        function updateRemainingPoints(question) {
+            const totalPoints = answers[question].reduce((sum, val) => sum + val, 0);
+            const remaining = 20 - totalPoints;
+            document.getElementById(`remaining-${question}`).textContent = remaining;
+        }
+
+        function updateButtons() {
+            const section = document.querySelector('.question-section.active');
+            const questionNum = parseInt(section.dataset.question);
+            const totalPoints = answers[questionNum].reduce((sum, val) => sum + val, 0);
+            const remaining = 20 - totalPoints;
+
+            // Update all buttons for current question
+            for (let i = 0; i < 4; i++) {
+                const currentValue = answers[questionNum][i];
+                const minusBtn = section.querySelectorAll('.point-btn')[i * 2];
+                const plusBtn = section.querySelectorAll('.point-btn')[i * 2 + 1];
+
+                // Disable minus button if at 0
+                minusBtn.disabled = currentValue === 0;
+
+                // Disable plus button if at 5 or no points remaining
+                plusBtn.disabled = currentValue === 5 || remaining === 0;
+            }
+
+            // Update next button
+            const nextBtn = document.getElementById('nextBtn');
+            if (questionNum === 8) {
+                // Last question - show "Auswertung"
+                nextBtn.textContent = totalPoints === 20 ? 'Auswertung anzeigen' : 'Weiter →';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion === 8) {
+                // Show results
+                showResults();
+                return;
+            }
+
+            // Move to next question
+            document.querySelectorAll('.question-section')[currentQuestion].classList.remove('active');
+            currentQuestion++;
+            document.querySelectorAll('.question-section')[currentQuestion].classList.add('active');
+            
+            updateNavigation();
+            updateProgress();
+            updateButtons();
+        }
+
+        function prevQuestion() {
+            if (currentQuestion === 0) return;
+
+            document.querySelectorAll('.question-section')[currentQuestion].classList.remove('active');
+            currentQuestion--;
+            document.querySelectorAll('.question-section')[currentQuestion].classList.add('active');
+            
+            updateNavigation();
+            updateProgress();
+            updateButtons();
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            prevBtn.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === 8) {
+                nextBtn.textContent = 'Auswertung anzeigen';
+            } else {
+                nextBtn.textContent = 'Weiter →';
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / 9) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            // Calculate total scores for each role
+            const roleScores = answers.map(question => 
+                question.reduce((sum, val) => sum + val, 0)
+            );
+
+            // Create array of roles with scores
+            const rolesWithScores = roleNames.map((role, index) => ({
+                ...role,
+                score: roleScores[index]
+            }));
+
+            // Sort by score (descending)
+            rolesWithScores.sort((a, b) => b.score - a.score);
+
+            // Hide questions, show results
+            document.querySelectorAll('.question-section').forEach(section => section.style.display = 'none');
+            document.querySelector('.navigation').style.display = 'none';
+            document.getElementById('results').classList.add('active');
+
+            // Display top 3 roles
+            const topRolesHTML = rolesWithScores.slice(0, 3).map(role => `
+                <div class="role-result top-role">
+                    <div class="role-info">
+                        <div class="role-name">${role.name} (${role.short})<span class="badge">TOP ${rolesWithScores.indexOf(role) + 1}</span></div>
+                        <div class="role-description">${role.subtitle}</div>
+                    </div>
+                    <div class="role-score">${role.score}</div>
+                </div>
+            `).join('');
+            document.getElementById('topRoles').innerHTML = topRolesHTML;
+
+            // Display all roles
+            const allRolesHTML = rolesWithScores.map(role => `
+                <div class="role-result ${rolesWithScores.indexOf(role) < 3 ? 'top-role' : ''}">
+                    <div class="role-info">
+                        <div class="role-name">${role.name} (${role.short})</div>
+                        <div class="role-description">${role.subtitle}</div>
+                    </div>
+                    <div class="role-score">${role.score}</div>
+                </div>
+            `).join('');
+            document.getElementById('allRoles').innerHTML = allRolesHTML;
+
+            // Update progress to 100%
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        function restart() {
+            // Reset all data
+            answers.forEach(question => {
+                for (let i = 0; i < 4; i++) {
+                    question[i] = 0;
+                }
+            });
+            currentQuestion = 0;
+
+            // Reset displays
+            for (let q = 0; q < 9; q++) {
+                for (let a = 0; a < 4; a++) {
+                    document.getElementById(`points-${q}-${a}`).textContent = '0';
+                }
+                document.getElementById(`remaining-${q}`).textContent = '20';
+            }
+
+            // Show first question
+            document.getElementById('results').classList.remove('active');
+            document.querySelector('.navigation').style.display = 'flex';
+            document.querySelectorAll('.question-section').forEach((section, index) => {
+                section.style.display = 'block';
+                if (index === 0) {
+                    section.classList.add('active');
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+
+            updateNavigation();
+            updateProgress();
+            updateButtons();
+        }
+
+        // Initialize
+        updateNavigation();
+        updateButtons();
+    </script>
+</body>
+</html>
